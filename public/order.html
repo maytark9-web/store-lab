@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>تم استلام الطلب — مختبر المتجر</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">مختبر المتجر</a>
+    <nav><a href="/cart.html">السلة <span class="badge" data-cart-count></span></a></nav>
+  </header>
+
+  <main>
+    <div id="order"><p class="muted">بيحمّل…</p></div>
+  </main>
+
+  <footer class="foot">نسخة تجريبية للتعلّم — مفيش دفع حقيقي.</footer>
+
+  <script src="/app.js"></script>
+  <script>
+    paintCartCount();
+
+    (async () => {
+      const box = document.getElementById('order');
+      const id = new URLSearchParams(location.search).get('id');
+
+      if (!id) {
+        showError(box, 'مفيش رقم طلب في الرابط.');
+        return;
+      }
+
+      try {
+        const { order } = await api('/api/orders/' + encodeURIComponent(id));
+
+        const h1 = document.createElement('h1');
+        h1.textContent = 'تم استلام طلبك';
+
+        const num = document.createElement('p');
+        num.className = 'muted';
+        num.textContent = 'رقم الطلب: ' + order.id;
+
+        const meta = document.createElement('p');
+        meta.className = 'small muted';
+        meta.textContent = order.created_at + ' — الحالة: ' + order.status;
+
+        const table = document.createElement('table');
+        table.innerHTML = '<thead><tr><th>المنتج</th><th>الكمية</th><th>الإجمالي</th></tr></thead>';
+        const body = document.createElement('tbody');
+        for (const line of order.items) {
+          const tr = document.createElement('tr');
+          const name = document.createElement('td');
+          name.textContent = line.product_name;
+          const qty = document.createElement('td');
+          qty.textContent = String(line.quantity);
+          const total = document.createElement('td');
+          total.textContent = money(line.line_total_cents, order.currency);
+          tr.append(name, qty, total);
+          body.append(tr);
+        }
+        table.append(body);
+
+        const total = document.createElement('div');
+        total.className = 'total';
+        const label = document.createElement('span');
+        label.textContent = 'الإجمالي';
+        const value = document.createElement('span');
+        value.textContent = money(order.total_cents, order.currency);
+        total.append(label, value);
+
+        const who = document.createElement('div');
+        who.className = 'panel';
+        const whoTitle = document.createElement('h2');
+        whoTitle.textContent = 'بيانات التوصيل';
+        const whoBody = document.createElement('p');
+        whoBody.className = 'small';
+        whoBody.textContent = order.customer_name + ' — ' + order.customer_phone + ' — ' + order.customer_address;
+        who.append(whoTitle, whoBody);
+        if (order.note) {
+          const note = document.createElement('p');
+          note.className = 'small muted';
+          note.textContent = 'ملاحظة: ' + order.note;
+          who.append(note);
+        }
+
+        const back = document.createElement('a');
+        back.className = 'btn ghost';
+        back.href = '/';
+        back.textContent = 'رجوع للمنتجات';
+
+        box.innerHTML = '';
+        box.append(h1, num, meta, table, total, who, back);
+      } catch (e) {
+        showError(box, e.message);
+      }
+    })();
+  </script>
+</body>
+</html>

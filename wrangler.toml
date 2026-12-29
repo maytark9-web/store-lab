@@ -1,0 +1,9 @@
+name = "store-lab"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "public"
+
+# قاعدة البيانات (D1). الـ id بيتحط تلقائي أول مرة تشغّل ./deploy.sh
+[[d1_databases]]
+binding = "DB"
+database_name = "store-lab"
+database_id = "REPLACE_WITH_DATABASE_ID"

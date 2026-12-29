@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>السلة — مختبر المتجر</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">مختبر المتجر</a>
+    <nav><a href="/cart.html">السلة <span class="badge" data-cart-count></span></a></nav>
+  </header>
+
+  <main>
+    <h1>السلة</h1>
+    <div id="cart"><p class="muted">بيحمّل…</p></div>
+  </main>
+
+  <footer class="foot">نسخة تجريبية للتعلّم — مفيش دفع حقيقي.</footer>
+
+  <script src="/app.js"></script>
+  <script>
+    paintCartCount();
+
+    (async () => {
+      const box = document.getElementById('cart');
+      const cart = getCart();
+
+      if (!cart.length) {
+        box.innerHTML = '';
+        const empty = document.createElement('p');
+        empty.className = 'muted';
+        empty.textContent = 'السلة فاضية.';
+        const back = document.createElement('a');
+        back.className = 'btn ghost';
+        back.href = '/';
+        back.textContent = 'روح للمنتجات';
+        box.append(empty, back);
+        return;
+      }
+
+      try {
+        const { products } = await api('/api/products');
+        const byId = new Map(products.map((p) => [p.id, p]));
+
+        const table = document.createElement('table');
+        const head = document.createElement('thead');
+        head.innerHTML = '<tr><th>المنتج</th><th>السعر</th><th>الكمية</th><th>الإجمالي</th><th></th></tr>';
+        table.append(head);
+
+        const body = document.createElement('tbody');
+        let totalCents = 0;
+        let currency = 'EGP';
+
+        for (const line of cart) {
+          const product = byId.get(line.product_id);
+          const tr = document.createElement('tr');
+
+          const tdName = document.createElement('td');
+          if (product) {
+            const a = document.createElement('a');
+            a.href = '/product.html?id=' + product.id;
+            a.textContent = product.name;
+            tdName.append(a);
+            currency = product.currency || currency;
+          } else {
+            tdName.textContent = 'منتج مش موجود';
+            tdName.className = 'muted';
+          }
+
+          const tdPrice = document.createElement('td');
+          tdPrice.textContent = product ? money(product.price_cents, product.currency) : '—';
+
+          const tdQty = document.createElement('td');
+          const qty = document.createElement('input');
+          qty.type = 'number';
+          qty.min = '0';
+          qty.max = '99';
+          qty.value = String(line.quantity);
+          qty.addEventListener('change', () => {
+            setQuantity(line.product_id, qty.value);
+            location.reload();
+          });
+          tdQty.append(qty);
+
+          const lineTotal = product ? product.price_cents * line.quantity : 0;
+          totalCents += lineTotal;
+
+          const tdTotal = document.createElement('td');
+          tdTotal.textContent = product ? money(lineTotal, product.currency) : '—';
+
+          const tdRemove = document.createElement('td');
+          const remove = document.createElement('button');
+          remove.className = 'btn ghost';
+          remove.textContent = 'امسح';
+          remove.addEventListener('click', () => {
+            setQuantity(line.product_id, 0);
+            location.reload();
+          });
+          tdRemove.append(remove);
+
+          tr.append(tdName, tdPrice, tdQty, tdTotal, tdRemove);
+          body.append(tr);
+        }
+
+        table.append(body);
+
+        const total = document.createElement('div');
+        total.className = 'total';
+        const label = document.createElement('span');
+        label.textContent = 'الإجمالي';
+        const value = document.createElement('span');
+        value.textContent = money(totalCents, currency);
+        total.append(label, value);
+
+        const go = document.createElement('a');
+        go.className = 'btn';
+        go.href = '/checkout.html';
+        go.textContent = 'كمّل الطلب';
+
+        box.innerHTML = '';
+        box.append(table, total, go);
+      } catch (e) {
+        showError(box, e.message);
+      }
+    })();
+  </script>
+</body>
+</html>

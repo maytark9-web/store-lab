@@ -1,0 +1,17 @@
+{
+  "name": "store-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "مختبر بناء متجر: صفحات ثابتة + Pages Functions + قاعدة بيانات D1",
+  "scripts": {
+    "dev": "wrangler pages dev",
+    "db:create": "wrangler d1 create store-lab",
+    "db:migrate": "wrangler d1 execute store-lab --remote --file=./schema.sql",
+    "db:seed": "wrangler d1 execute store-lab --remote --file=./seed.sql",
+    "db:orders": "wrangler d1 execute store-lab --remote --command \"SELECT id, customer_name, customer_phone, total_cents, currency, status, created_at FROM orders ORDER BY created_at DESC LIMIT 20\"",
+    "deploy": "bash ./deploy.sh"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

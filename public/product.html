@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>منتج — مختبر المتجر</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">مختبر المتجر</a>
+    <nav><a href="/cart.html">السلة <span class="badge" data-cart-count></span></a></nav>
+  </header>
+
+  <main>
+    <p><a href="/">→ كل المنتجات</a></p>
+    <div id="product"><p class="muted">بيحمّل…</p></div>
+  </main>
+
+  <footer class="foot">نسخة تجريبية للتعلّم — مفيش دفع حقيقي.</footer>
+
+  <script src="/app.js"></script>
+  <script>
+    paintCartCount();
+
+    (async () => {
+      const box = document.getElementById('product');
+      const id = new URLSearchParams(location.search).get('id');
+
+      if (!id) {
+        showError(box, 'مفيش منتج محدد في الرابط.');
+        return;
+      }
+
+      try {
+        const { product } = await api('/api/products/' + encodeURIComponent(id));
+
+        const name = document.createElement('h1');
+        name.textContent = product.name;
+
+        const price = document.createElement('p');
+        price.className = 'price';
+        price.textContent = money(product.price_cents, product.currency);
+
+        const desc = document.createElement('p');
+        desc.className = 'muted';
+        desc.textContent = product.description || 'مفيش وصف للمنتج ده.';
+
+        const stock = document.createElement('p');
+        stock.className = 'small muted';
+        stock.textContent = product.stock > 0 ? 'المتاح: ' + product.stock : 'خلص من المخزن';
+
+        const qtyLabel = document.createElement('label');
+        qtyLabel.setAttribute('for', 'qty');
+        qtyLabel.textContent = 'الكمية';
+
+        const qty = document.createElement('input');
+        qty.type = 'number';
+        qty.id = 'qty';
+        qty.min = '1';
+        qty.max = '99';
+        qty.value = '1';
+
+        const add = document.createElement('button');
+        add.className = 'btn';
+        add.textContent = 'أضف للسلة';
+        add.disabled = product.stock <= 0;
+        add.addEventListener('click', () => {
+          addToCart(product.id, qty.value);
+          add.textContent = 'اتضاف ✓';
+          setTimeout(() => { add.textContent = 'أضف للسلة'; }, 1200);
+        });
+
+        const goCart = document.createElement('a');
+        goCart.className = 'btn ghost';
+        goCart.href = '/cart.html';
+        goCart.textContent = 'روح للسلة';
+
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.append(qty, add, goCart);
+
+        const panel = document.createElement('div');
+        panel.className = 'panel';
+        panel.append(name, price, stock, desc, qtyLabel, row);
+
+        box.innerHTML = '';
+        box.append(panel);
+      } catch (e) {
+        showError(box, e.message);
+      }
+    })();
+  </script>
+</body>
+</html>

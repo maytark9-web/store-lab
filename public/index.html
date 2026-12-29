@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>مختبر المتجر</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">مختبر المتجر</a>
+    <nav><a href="/cart.html">السلة <span class="badge" data-cart-count></span></a></nav>
+  </header>
+
+  <main>
+    <h1>المنتجات</h1>
+    <p class="muted small">أربعة منتجات تجريبية. المنتجات نفسها محفوظة في قاعدة البيانات، مش في الكود.</p>
+    <div id="products" class="grid"><p class="muted">بيحمّل…</p></div>
+  </main>
+
+  <footer class="foot">نسخة تجريبية للتعلّم — مفيش دفع حقيقي.</footer>
+
+  <script src="/app.js"></script>
+  <script>
+    paintCartCount();
+
+    (async () => {
+      const box = document.getElementById('products');
+      try {
+        const { products } = await api('/api/products');
+        box.innerHTML = '';
+        if (!products.length) {
+          const p = document.createElement('p');
+          p.className = 'muted';
+          p.textContent = 'مفيش منتجات لسه. ضيف منتج في قاعدة البيانات.';
+          box.append(p);
+          return;
+        }
+        for (const item of products) {
+          const card = document.createElement('article');
+          card.className = 'card';
+
+          const link = document.createElement('a');
+          link.className = 'card-link';
+          link.href = '/product.html?id=' + item.id;
+
+          const name = document.createElement('h2');
+          name.textContent = item.name;
+
+          const price = document.createElement('p');
+          price.className = 'price';
+          price.textContent = money(item.price_cents, item.currency);
+
+          const stock = document.createElement('p');
+          stock.className = 'muted small';
+          stock.textContent = item.stock > 0 ? 'المتاح: ' + item.stock : 'خلص من المخزن';
+
+          link.append(name, price, stock);
+
+          const btn = document.createElement('button');
+          btn.className = 'btn';
+          btn.textContent = 'أضف للسلة';
+          btn.disabled = item.stock <= 0;
+          btn.addEventListener('click', () => {
+            addToCart(item.id, 1);
+            btn.textContent = 'اتضاف ✓';
+            setTimeout(() => { btn.textContent = 'أضف للسلة'; }, 1200);
+          });
+
+          card.append(link, btn);
+          box.append(card);
+        }
+      } catch (e) {
+        showError(box, e.message);
+      }
+    })();
+  </script>
+</body>
+</html>

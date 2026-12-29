@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>إتمام الطلب — مختبر المتجر</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">مختبر المتجر</a>
+    <nav><a href="/cart.html">السلة <span class="badge" data-cart-count></span></a></nav>
+  </header>
+
+  <main>
+    <h1>إتمام الطلب</h1>
+    <p class="muted small">مفيش دفع هنا. الطلب بيتسجل في قاعدة البيانات وخلاص.</p>
+
+    <div class="panel">
+      <h2>الطلب</h2>
+      <div id="summary"><p class="muted small">بيحمّل…</p></div>
+    </div>
+
+    <form id="form" class="panel" novalidate>
+      <label for="name">الاسم</label>
+      <input id="name" name="name" autocomplete="name" required />
+
+      <label for="phone">رقم التليفون</label>
+      <input id="phone" name="phone" inputmode="tel" autocomplete="tel" required />
+
+      <label for="address">العنوان</label>
+      <textarea id="address" name="address" rows="3" autocomplete="street-address" required></textarea>
+
+      <label for="note">ملاحظة (اختياري)</label>
+      <textarea id="note" name="note" rows="2"></textarea>
+
+      <div class="row" style="margin-top:16px">
+        <button class="btn" type="submit" id="submit">أرسل الطلب</button>
+        <a class="btn ghost" href="/cart.html">رجوع للسلة</a>
+      </div>
+      <div id="error" style="margin-top:12px"></div>
+    </form>
+  </main>
+
+  <footer class="foot">نسخة تجريبية للتعلّم — مفيش دفع حقيقي.</footer>
+
+  <script src="/app.js"></script>
+  <script>
+    paintCartCount();
+
+    let totalCents = 0;
+    let currency = 'EGP';
+
+    (async () => {
+      const box = document.getElementById('summary');
+      const cart = getCart();
+
+      if (!cart.length) {
+        box.innerHTML = '';
+        const p = document.createElement('p');
+        p.className = 'muted';
+        p.textContent = 'السلة فاضية، مفيش حاجة تتبعت.';
+        const a = document.createElement('a');
+        a.className = 'btn ghost';
+        a.href = '/';
+        a.textContent = 'روح للمنتجات';
+        box.append(p, a);
+        document.getElementById('submit').disabled = true;
+        return;
+      }
+
+      try {
+        const { products } = await api('/api/products');
+        const byId = new Map(products.map((p) => [p.id, p]));
+
+        const list = document.createElement('ul');
+        list.style.margin = '8px 0 0';
+        list.style.paddingInlineStart = '20px';
+
+        for (const line of cart) {
+          const product = byId.get(line.product_id);
+          const li = document.createElement('li');
+          if (product) {
+            currency = product.currency || currency;
+            totalCents += product.price_cents * line.quantity;
+            li.textContent = product.name + ' × ' + line.quantity + ' — ' + money(product.price_cents * line.quantity, product.currency);
+          } else {
+            li.textContent = 'منتج مش موجود (هيتشال من الطلب)';
+          }
+          list.append(li);
+        }
+
+        const total = document.createElement('div');
+        total.className = 'total';
+        const label = document.createElement('span');
+        label.textContent = 'الإجمالي';
+        const value = document.createElement('span');
+        value.textContent = money(totalCents, currency);
+        total.append(label, value);
+
+        box.innerHTML = '';
+        box.append(list, total);
+      } catch (e) {
+        showError(box, e.message);
+      }
+    })();
+
+    document.getElementById('form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const errorBox = document.getElementById('error');
+      const submit = document.getElementById('submit');
+      errorBox.innerHTML = '';
+
+      const customer = {
+        name: document.getElementById('name').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        note: document.getElementById('note').value.trim()
+      };
+
+      if (!customer.name || !customer.phone || !customer.address) {
+        showError(errorBox, 'الاسم والتليفون والعنوان مطلوبين.');
+        return;
+      }
+
+      submit.disabled = true;
+      submit.textContent = 'بيبعت…';
+
+      try {
+        const items = getCart().map((i) => ({ product_id: i.product_id, quantity: i.quantity }));
+        const { order } = await api('/api/orders', {
+          method: 'POST',
+          body: JSON.stringify({ customer, items })
+        });
+        clearCart();
+        location.href = '/order.html?id=' + encodeURIComponent(order.id);
+      } catch (e) {
+        showError(errorBox, e.message);
+        submit.disabled = false;
+        submit.textContent = 'أرسل الطلب';
+      }
+    });
+  </script>
+</body>
+</html>
