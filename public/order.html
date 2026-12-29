@@ -88,13 +88,23 @@
           who.append(note);
         }
 
+        const receipt = document.createElement('a');
+        receipt.className = 'btn';
+        receipt.href = '/receipt.html?id=' + encodeURIComponent(order.id);
+        receipt.textContent = 'اطبع الفاتورة';
+
         const back = document.createElement('a');
         back.className = 'btn ghost';
         back.href = '/';
         back.textContent = 'رجوع للمنتجات';
 
         box.innerHTML = '';
-        box.append(h1, num, meta, table, total, who, back);
+        const actions = document.createElement('div');
+        actions.className = 'row';
+        actions.style.marginTop = '16px';
+        actions.append(receipt, back);
+
+        box.append(h1, num, meta, table, total, who, actions);
       } catch (e) {
         showError(box, e.message);
       }

@@ -1,0 +1,237 @@
+/* ============================================================
+   طابعة الفاتورة: الجهاز + الورق + حركة الطباعة والسحب.
+   ============================================================ */
+
+.receipt-page { background: #eceae4; }
+
+@media (prefers-color-scheme: dark) {
+  .receipt-page { background: #121417; }
+}
+
+.receipt-main {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 24px 16px 60px;
+}
+
+.printer-scene { position: relative; }
+
+/* ---------- الجهاز ---------- */
+.printer {
+  position: relative;
+  z-index: 2;
+  border-radius: 26px;
+  padding: 18px 18px 0;
+  background: linear-gradient(180deg, #2b4d40 0%, #1f3d33 55%, #193329 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .12) inset,
+    0 18px 40px -22px rgba(0, 0, 0, .65),
+    0 2px 0 rgba(0, 0, 0, .25);
+}
+
+.printer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.display {
+  flex: 1;
+  min-width: 0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: #0c1d17;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 255, 255, .06);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.display-label { color: #6f8f80; font-size: 11px; }
+.display-value {
+  color: #b6f0d0;
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  font-weight: 700;
+  direction: ltr;
+}
+
+.status { display: flex; align-items: center; gap: 6px; min-width: 96px; justify-content: flex-end; }
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7fd6a4;
+  box-shadow: 0 0 0 0 rgba(127, 214, 164, .6);
+}
+.status-text { color: #a9c7b8; font-size: 12px; white-space: nowrap; }
+.printer.is-printing .status-dot { animation: dot-pulse 1s ease-in-out infinite; }
+.printer.is-printing .status-text { color: #d8f3e4; }
+@keyframes dot-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(127, 214, 164, .55); opacity: 1; }
+  50% { box-shadow: 0 0 0 6px rgba(127, 214, 164, 0); opacity: .55; }
+}
+
+/* ---------- الإكرامية ---------- */
+.tips { display: flex; gap: 6px; margin: 14px 0 0; }
+.tip-btn {
+  flex: 1;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: rgba(255, 255, 255, .06);
+  color: #cfe3d8;
+  border-radius: 9px;
+  padding: 7px 4px;
+  font: inherit;
+  font-size: 12px;
+  cursor: default;
+}
+.tip-btn[aria-checked="true"] {
+  background: #e9e2cf;
+  border-color: #e9e2cf;
+  color: #22302a;
+  font-weight: 700;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .3) inset;
+}
+.tip-btn:disabled { opacity: 1; }
+
+/* ---------- الزر ---------- */
+.action {
+  display: block;
+  width: 100%;
+  margin: 12px 0 0;
+  appearance: none;
+  border: 1px solid #d8cfb6;
+  background: #f2ead7;
+  color: #22302a;
+  border-radius: 12px;
+  padding: 13px 16px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #cfc5ab, 0 6px 14px -10px rgba(0, 0, 0, .7);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.action:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 1px 0 #cfc5ab; }
+.action:disabled { opacity: .6; cursor: default; }
+.action:focus-visible { outline: 2px solid #f2ead7; outline-offset: 3px; }
+
+/* ---------- الفتحة ---------- */
+.slot {
+  position: relative;
+  height: 26px;
+  margin: 14px -18px 0;
+  border-radius: 0 0 26px 26px;
+  background: linear-gradient(180deg, #14291f 0%, #0e1f18 100%);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.slot-lip {
+  position: absolute;
+  top: 8px;
+  left: 14px;
+  right: 14px;
+  height: 5px;
+  border-radius: 3px;
+  background: #0a1712;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .07);
+}
+.stub {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 264px;
+  height: 12px;
+  transform: translateX(-50%);
+  background: #f7f2e4;
+  z-index: 1;
+}
+
+/* ---------- الورق ---------- */
+.paper-stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  margin-top: -10px;
+}
+
+.paper {
+  position: relative;
+  width: 264px;
+  height: 0;
+  overflow: hidden;
+  background: #f7f2e4;
+  color: #23262c;
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: 0 10px 24px -18px rgba(0, 0, 0, .55);
+  transform-origin: 50% 0;
+  touch-action: none;
+  cursor: grab;
+}
+
+.paper-inner { padding: 14px 16px 22px; }
+.paper-teeth {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: #eceae4;
+  pointer-events: none;
+}
+.paper-teeth--bottom { bottom: 0; }
+.paper-teeth--top { top: -10px; display: none; transform: scaleY(-1); }
+.paper.is-torn .paper-teeth--top { display: block; }
+
+.paper-title { margin: 0; font-size: 15px; font-weight: 800; }
+.paper-sub { margin: 2px 0 0; color: #5f6570; font-size: 11px; }
+.paper-meta { margin: 2px 0 0; color: #5f6570; font-size: 11px; }
+.paper-rule { border: 0; border-top: 1px dashed #b9b3a3; margin: 8px 0; }
+.paper-line { display: flex; justify-content: space-between; gap: 8px; }
+.paper-line span:first-child { flex: 1; }
+.paper-line bdi { direction: ltr; white-space: nowrap; }
+.paper-total { font-weight: 800; font-size: 14px; margin-top: 2px; }
+.paper-foot { margin: 8px 0 0; text-align: center; color: #5f6570; font-size: 10px; }
+.paper-barcode { display: block; margin: 10px auto 4px; height: 34px; width: 200px; }
+.paper-number { text-align: center; font-size: 10px; letter-spacing: .16em; color: #5f6570; direction: ltr; }
+
+.paper-title, .paper-sub, .paper-meta, .paper-rule, .paper-line,
+.paper-barcode, .paper-foot, .paper-number { opacity: 0; transition: opacity .18s ease; }
+.paper.is-shown-all .paper-title,
+.paper.is-shown-all .paper-sub,
+.paper.is-shown-all .paper-meta,
+.paper.is-shown-all .paper-rule,
+.paper.is-shown-all .paper-line,
+.paper.is-shown-all .paper-barcode,
+.paper.is-shown-all .paper-foot,
+.paper.is-shown-all .paper-number { opacity: 1; }
+.paper-title.is-shown, .paper-sub.is-shown, .paper-meta.is-shown, .paper-rule.is-shown,
+.paper-line.is-shown, .paper-barcode.is-shown, .paper-foot.is-shown, .paper-number.is-shown { opacity: 1; }
+
+/* الورقة المقطوعة */
+.paper.is-torn {
+  position: fixed;
+  z-index: 60;
+  height: auto;
+  overflow: visible;
+  box-shadow: 0 22px 40px -20px rgba(0, 0, 0, .5);
+}
+.paper.is-torn .paper-teeth--bottom { display: none; }
+
+.receipt-hint { text-align: center; margin-top: 18px; }
+
+@media (prefers-color-scheme: dark) {
+  .paper-teeth { background: #121417; }
+}
+
+@media (max-width: 420px) {
+  .printer { padding: 14px 14px 0; border-radius: 22px; }
+  .slot { margin: 12px -14px 0; border-radius: 0 0 22px 22px; }
+  .display-value { font-size: 17px; }
+  .paper, .stub { width: 236px; }
+  .action { padding: 12px 14px; font-size: 14px; }
+}

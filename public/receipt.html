@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>الفاتورة — مختبر المتجر</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/receipt.css" />
+</head>
+<body class="receipt-page">
+  <header class="top">
+    <a class="brand" href="/">مختبر المتجر</a>
+    <nav><a href="/cart.html">السلة <span class="badge" data-cart-count></span></a></nav>
+  </header>
+
+  <main class="receipt-main">
+    <div class="printer-scene" id="scene">
+      <div class="printer" id="printer">
+        <div class="printer-head">
+          <div class="display">
+            <span class="display-label">الإجمالي</span>
+            <span class="display-value" id="display-total">—</span>
+          </div>
+          <div class="status">
+            <span class="status-dot" id="status-dot"></span>
+            <span class="status-text" id="status-text">جاهز</span>
+          </div>
+        </div>
+
+        <div class="tips" id="tips" role="radiogroup" aria-label="الإكرامية المحفوظة على الطلب"></div>
+
+        <button class="action" id="action" type="button" disabled>اطبع الفاتورة</button>
+
+        <div class="slot">
+          <span class="slot-lip" aria-hidden="true"></span>
+          <span class="stub" id="stub" hidden aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="paper-stage" id="paper-stage">
+        <article class="paper" id="paper" hidden aria-hidden="true"></article>
+      </div>
+    </div>
+
+    <p class="muted small receipt-hint" id="hint">الفاتورة بتتطبع من الطلب المحفوظ في قاعدة البيانات.</p>
+    <div id="error"></div>
+  </main>
+
+  <script src="/app.js"></script>
+  <script src="/receipt.js"></script>
+</body>
+</html>

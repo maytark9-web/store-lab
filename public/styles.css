@@ -141,6 +141,41 @@ input[type="number"] { max-width: 96px; }
   font-size: 13px;
 }
 
+.tip-fieldset {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px 12px;
+  margin: 16px 0 0;
+}
+.tip-fieldset legend { padding: 0 6px; font-size: 14px; color: var(--muted); }
+.tip-options { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 8px; }
+.tip-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  margin: 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+.tip-option input { width: auto; margin: 0; accent-color: var(--accent); }
+.tip-option:has(input:checked) { border-color: var(--accent); background: var(--surface); }
+
+.breakdown { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 8px; }
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.receipt-row--strong { font-weight: 700; font-size: 17px; color: var(--ink); padding-top: 8px; }
+.order-lines { margin: 8px 0 0; padding-inline-start: 20px; }
+.order-lines li { margin: 3px 0; font-size: 14px; }
+
 .cart-table td:nth-child(2),
 .cart-table td:nth-child(4),
 .cart-table th:nth-child(2),

@@ -40,6 +40,9 @@ fi
 echo "== بنطبّق الجداول =="
 npx wrangler d1 execute "$DB" --remote --file=./schema.sql -y >/dev/null
 
+echo "== بنرقّي الجداول لو ناقص أعمدة =="
+node scripts/migrate.mjs
+
 echo "== بنزرع المنتجات التجريبية (لو مش موجودة) =="
 npx wrangler d1 execute "$DB" --remote --file=./seed.sql -y >/dev/null
 

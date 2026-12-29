@@ -1,7 +1,8 @@
-// POST /api/orders — يستقبل السلة ويحفظ الطلب في قاعدة البيانات
-// الأسعار بتتحسب من الداتابيز، مش من اللي جاي من المتصفح.
+// POST /api/orders — يستقبل السلة والإكرامية ويحفظ الطلب في قاعدة البيانات
+// الأسعار والضريبة والإكرامية بتتحسب هنا، مش في المتصفح.
 import { json, bad } from '../../_lib/http.js';
 import { readOrder } from '../../_lib/orders.js';
+import { computeTotals } from '../../_lib/pricing.js';
 
 export async function onRequestPost({ request, env }) {
   let body;
@@ -57,32 +58,53 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
+  const lines = products.map((product) => {
+    const quantity = wanted.get(product.id);
+    return {
+      product_id: product.id,
+      product_name: product.name,
+      unit_price_cents: product.price_cents,
+      quantity,
+      line_total_cents: product.price_cents * quantity
+    };
+  });
+
+  const totals = computeTotals(lines, body?.tip_percent);
   const orderId = crypto.randomUUID();
-  const totalCents = products.reduce(
-    (sum, p) => sum + p.price_cents * wanted.get(p.id),
-    0
-  );
 
   const statements = [
     env.DB.prepare(
-      `INSERT INTO orders (id, customer_name, customer_phone, customer_address, note, total_cents, currency, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'new')`
-    ).bind(orderId, name, phone, address, note || null, totalCents, currency)
+      `INSERT INTO orders (id, customer_name, customer_phone, customer_address, note,
+                           subtotal_cents, tax_cents, tip_cents, tip_percent,
+                           total_cents, currency, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new')`
+    ).bind(
+      orderId,
+      name,
+      phone,
+      address,
+      note || null,
+      totals.subtotal_cents,
+      totals.tax_cents,
+      totals.tip_cents,
+      totals.tip_percent,
+      totals.total_cents,
+      currency
+    )
   ];
 
-  for (const product of products) {
-    const qty = wanted.get(product.id);
+  for (const line of lines) {
     statements.push(
       env.DB.prepare(
         `INSERT INTO order_items (order_id, product_id, product_name, unit_price_cents, quantity, line_total_cents)
          VALUES (?, ?, ?, ?, ?, ?)`
-      ).bind(orderId, product.id, product.name, product.price_cents, qty, product.price_cents * qty)
+      ).bind(orderId, line.product_id, line.product_name, line.unit_price_cents, line.quantity, line.line_total_cents)
     );
     statements.push(
       env.DB.prepare('UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?').bind(
-        qty,
-        product.id,
-        qty
+        line.quantity,
+        line.product_id,
+        line.quantity
       )
     );
   }
