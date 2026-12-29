@@ -43,7 +43,7 @@
 
         const meta = document.createElement('p');
         meta.className = 'small muted';
-        meta.textContent = order.created_at + ' — الحالة: ' + order.status;
+        meta.textContent = formatDate(order.created_at) + ' — الحالة: ' + order.status;
 
         const table = document.createElement('table');
         table.innerHTML = '<thead><tr><th>المنتج</th><th>الكمية</th><th>الإجمالي</th></tr></thead>';

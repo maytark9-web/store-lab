@@ -50,6 +50,7 @@
 
     let totalCents = 0;
     let currency = 'EGP';
+    const available = new Set();
 
     (async () => {
       const box = document.getElementById('summary');
@@ -82,6 +83,7 @@
           const li = document.createElement('li');
           if (product) {
             currency = product.currency || currency;
+            available.add(product.id);
             totalCents += product.price_cents * line.quantity;
             li.textContent = product.name + ' × ' + line.quantity + ' — ' + money(product.price_cents * line.quantity, product.currency);
           } else {
@@ -127,7 +129,9 @@
       submit.textContent = 'بيبعت…';
 
       try {
-        const items = getCart().map((i) => ({ product_id: i.product_id, quantity: i.quantity }));
+        const items = getCart()
+          .filter((i) => available.has(i.product_id))
+          .map((i) => ({ product_id: i.product_id, quantity: i.quantity }));
         const { order } = await api('/api/orders', {
           method: 'POST',
           body: JSON.stringify({ customer, items })

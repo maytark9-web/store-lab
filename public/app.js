@@ -69,6 +69,19 @@ async function api(path, options) {
   return data;
 }
 
+// التاريخ جاي من الداتابيز UTC بصيغة "YYYY-MM-DD HH:MM:SS".
+// بنحوّله لوقت المتصفح بتاع الزائر.
+function formatDate(sqlUtc) {
+  if (!sqlUtc) return '';
+  const iso = String(sqlUtc).replace(' ', 'T') + 'Z';
+  const date = new Date(iso);
+  if (isNaN(date.getTime())) return String(sqlUtc);
+  return date.toLocaleString('ar-EG', {
+    year: 'numeric', month: 'short', day: 'numeric',
+    hour: '2-digit', minute: '2-digit'
+  });
+}
+
 function showError(box, message) {
   box.innerHTML = '';
   const p = document.createElement('p');
