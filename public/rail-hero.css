@@ -1,0 +1,311 @@
+/* ============================================================
+   هيرو "علاقة الهدوم" — نسخة HTML/CSS/JS عادية.
+   كل المقاسات هنا. العلاقة نفسها بتتحرك بالجافاسكريبت (rail-hero.js).
+   ============================================================ */
+
+.rail-hero {
+  --rail-wood: #c8a377;
+  --rail-wood-dark: #a9855c;
+  --rail-wall: #f7f4ef;
+  --rail-ink: #23262c;
+  --rail-muted: #6d7078;
+  --rail-item-w: 108px;
+  --rail-garment-w: 96px;
+  --rail-stage-h: 300px;
+  position: relative;
+  overflow: hidden;
+  background: var(--rail-wall);
+  border-bottom: 1px solid var(--line, #e2e4e9);
+  padding-top: 28px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .rail-hero {
+    --rail-wall: #17181c;
+    --rail-ink: #eceef2;
+    --rail-muted: #9aa0aa;
+    --rail-wood: #b08b60;
+    --rail-wood-dark: #7d6142;
+  }
+}
+
+.rail-copy {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 0 20px;
+  text-align: center;
+}
+
+.rail-eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: .04em;
+  color: var(--rail-muted);
+}
+
+.rail-heading {
+  margin: 0 0 8px;
+  font-size: 26px;
+  line-height: 1.35;
+  color: var(--rail-ink);
+}
+
+.rail-caption {
+  margin: 0 0 14px;
+  color: var(--rail-muted);
+  font-size: 14px;
+}
+
+.rail-action {
+  appearance: none;
+  border: 1px solid var(--rail-ink);
+  background: var(--rail-ink);
+  color: var(--rail-wall);
+  border-radius: 999px;
+  padding: 9px 20px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.rail-action:hover { opacity: .88; }
+.rail-action:focus-visible { outline: 2px solid var(--rail-ink); outline-offset: 3px; }
+
+.rail-stage {
+  position: relative;
+  height: var(--rail-stage-h);
+  margin-top: 8px;
+  direction: ltr;               /* الإحداثيات بالأرقام من الشمال، عشان الحساب يبقى بسيط */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* القضيب الخشبي */
+.rail-bar {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 46px;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--rail-wood) 0%, var(--rail-wood-dark) 100%);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .08), 0 10px 18px -12px rgba(0, 0, 0, .5);
+}
+.rail-bar::before,
+.rail-bar::after {
+  content: "";
+  position: absolute;
+  top: -46px;
+  width: 8px;
+  height: 52px;
+  border-radius: 4px;
+  background: var(--rail-wood-dark);
+  opacity: .55;
+}
+.rail-bar::before { left: 0; }
+.rail-bar::after { right: 0; }
+
+.rail-track {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rail-item {
+  position: absolute;
+  top: 52px;
+  left: 0;
+  width: var(--rail-item-w);
+  margin-left: calc(var(--rail-item-w) / -2);
+  padding: 0;
+  cursor: grab;
+  will-change: transform;
+  outline: none;
+}
+.rail-item.is-dragging { cursor: grabbing; z-index: 40; }
+.rail-item:focus-visible .rail-garment { outline: 2px solid var(--rail-ink); outline-offset: 4px; }
+
+.rail-swing {
+  transform-origin: 50% 6px;
+  transition: transform .35s cubic-bezier(.2, .8, .3, 1);
+  will-change: transform;
+}
+
+.rail-hanger {
+  display: block;
+  width: var(--rail-item-w);
+  height: 42px;
+  overflow: visible;
+}
+.rail-hanger .hook {
+  fill: none;
+  stroke: #9aa0aa;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.rail-hanger .bar {
+  fill: none;
+  stroke: var(--rail-wood);
+  stroke-width: 7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.rail-hanger .bar-shade {
+  fill: none;
+  stroke: var(--rail-wood-dark);
+  stroke-width: 2;
+  opacity: .5;
+}
+
+/* الهدوم */
+.rail-garment {
+  position: relative;
+  width: var(--rail-garment-w);
+  height: calc(var(--rail-garment-w) * 1.18);
+  margin: -8px auto 0;
+  transform-style: preserve-3d;
+  transition: transform .45s cubic-bezier(.2, .8, .3, 1);
+  perspective: 700px;
+}
+
+.rail-item .rail-garment { transform: rotateY(-14deg); }
+.rail-item.is-hover .rail-garment { transform: rotateY(0deg) scale(1.04); }
+.rail-item.is-turned .rail-garment { transform: rotateY(180deg); }
+
+.rail-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .12));
+}
+.rail-face--back { transform: rotateY(180deg); }
+.rail-face--side { display: none; }
+.rail-face svg { width: 100%; height: 100%; display: block; }
+.rail-face img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+.rail-price {
+  display: block;
+  margin-top: 6px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--rail-muted);
+  direction: rtl;
+}
+
+/* سطر المصادر — مطوي */
+.rail-credit {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 4px 20px 18px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--rail-muted);
+}
+.rail-credit summary {
+  cursor: pointer;
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 6px;
+  list-style: none;
+}
+.rail-credit summary::-webkit-details-marker { display: none; }
+.rail-credit summary::before { content: "▸ "; }
+.rail-credit[open] summary::before { content: "▾ "; }
+.rail-credit p { margin: 6px 0 0; }
+
+/* النافذة */
+.rail-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(12, 13, 16, .5);
+}
+.rail-modal.is-open { display: flex; }
+
+.rail-modal-card {
+  width: min(520px, 100%);
+  max-height: 88vh;
+  overflow: auto;
+  background: var(--bg, #fff);
+  color: var(--ink, #17191f);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .55);
+  text-align: right;
+}
+
+.rail-modal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.rail-modal-name { margin: 0; font-size: 19px; }
+.rail-modal-price { margin: 2px 0 0; color: var(--muted, #6b7280); font-size: 14px; }
+.rail-modal-close {
+  appearance: none;
+  border: 1px solid var(--line, #e2e4e9);
+  background: transparent;
+  color: inherit;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.rail-modal-close:focus-visible { outline: 2px solid var(--ink, #17191f); outline-offset: 2px; }
+
+.rail-modal-stage {
+  height: 230px;
+  margin: 14px 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface, #f5f6f8);
+  border-radius: 10px;
+}
+.rail-modal-stage > * { height: 100%; }
+.rail-modal-stage svg { height: 100%; width: auto; }
+.rail-modal-stage img { height: 100%; width: auto; object-fit: contain; }
+
+.rail-views { display: flex; gap: 6px; justify-content: center; margin: 8px 0 12px; }
+.rail-views button {
+  appearance: none;
+  border: 1px solid var(--line, #e2e4e9);
+  background: transparent;
+  color: inherit;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.rail-views button[aria-pressed="true"] { background: var(--ink, #17191f); color: var(--bg, #fff); border-color: var(--ink, #17191f); }
+
+.rail-modal-desc { margin: 6px 0 10px; font-size: 14px; color: var(--muted, #6b7280); }
+.rail-modal-details { margin: 0 0 16px; padding-inline-start: 18px; font-size: 14px; }
+.rail-modal-details li { margin: 2px 0; }
+
+@media (max-width: 560px) {
+  .rail-hero {
+    --rail-item-w: 62px;
+    --rail-garment-w: 54px;
+    --rail-stage-h: 236px;
+    padding-top: 20px;
+  }
+  .rail-heading { font-size: 21px; }
+  .rail-caption { font-size: 13px; }
+  .rail-bar { top: 34px; height: 10px; }
+  .rail-bar::before, .rail-bar::after { top: -36px; height: 42px; }
+  .rail-item { top: 40px; }
+  .rail-hanger { height: 34px; }
+  .rail-garment { height: calc(var(--rail-garment-w) * 1.2); }
+  .rail-modal-stage { height: 180px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-swing, .rail-garment { transition: none; }
+  .rail-item .rail-garment { transform: none; }
+}

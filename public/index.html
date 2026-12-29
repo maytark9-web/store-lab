@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>مختبر المتجر</title>
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/rail-hero.css" />
 </head>
 <body>
   <header class="top">
@@ -12,20 +13,40 @@
     <nav><a href="/cart.html">السلة <span class="badge" data-cart-count></span></a></nav>
   </header>
 
-  <main>
+  <section class="rail-hero" data-rail>
+    <div class="rail-copy">
+      <p class="rail-eyebrow">تشكيلة تجريبية · <span data-rail-count>6</span> قطع على العلاقة</p>
+      <h1 class="rail-heading">علاقة هدوم تتحرك بإيدك، جوّه الصفحة.</h1>
+      <p class="rail-caption">اسحب القطع على العلاقة، حرّك أي واحدة، واضغط عليها تشوفها من ورا.</p>
+      <a class="rail-action" href="#products">تسوّق التشكيلة</a>
+    </div>
+
+    <div class="rail-stage">
+      <div class="rail-bar" aria-hidden="true"></div>
+      <ul class="rail-track" data-rail-track role="listbox" aria-label="قطع على العلاقة"></ul>
+    </div>
+
+    <details class="rail-credit">
+      <summary>المصادر</summary>
+      <p>الفكرة من مكوّن Product Rail Gallery بتاع DHxWhy على 21st.dev (رخصة MIT). الصفحة هنا مبنية من الأول بـ HTML و CSS و JavaScript عادية، والرسمات مرسومة هنا.</p>
+    </details>
+  </section>
+
+  <main id="products">
     <h1>المنتجات</h1>
     <p class="muted small">أربعة منتجات تجريبية. المنتجات نفسها محفوظة في قاعدة البيانات، مش في الكود.</p>
-    <div id="products" class="grid"><p class="muted">بيحمّل…</p></div>
+    <div id="product-list" class="grid"><p class="muted">بيحمّل…</p></div>
   </main>
 
   <footer class="foot">نسخة تجريبية للتعلّم — مفيش دفع حقيقي.</footer>
 
   <script src="/app.js"></script>
+  <script src="/rail-hero.js"></script>
   <script>
     paintCartCount();
 
     (async () => {
-      const box = document.getElementById('products');
+      const box = document.getElementById('product-list');
       try {
         const { products } = await api('/api/products');
         box.innerHTML = '';
