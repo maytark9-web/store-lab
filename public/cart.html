@@ -45,6 +45,7 @@
         const byId = new Map(products.map((p) => [p.id, p]));
 
         const table = document.createElement('table');
+        table.className = 'cart-table';
         const head = document.createElement('thead');
         head.innerHTML = '<tr><th>المنتج</th><th>السعر</th><th>الكمية</th><th>الإجمالي</th><th></th></tr>';
         table.append(head);
@@ -119,8 +120,12 @@
         go.href = '/checkout.html';
         go.textContent = 'كمّل الطلب';
 
+        const actions = document.createElement('div');
+        actions.className = 'row cart-actions';
+        actions.append(go);
+
         box.innerHTML = '';
-        box.append(table, total, go);
+        box.append(table, total, actions);
       } catch (e) {
         showError(box, e.message);
       }

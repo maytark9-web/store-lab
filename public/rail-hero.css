@@ -170,7 +170,7 @@
   perspective: 700px;
 }
 
-.rail-item .rail-garment { transform: rotateY(-14deg); }
+.rail-item .rail-garment { transform: rotateY(-24deg); }
 .rail-item.is-hover .rail-garment { transform: rotateY(0deg) scale(1.04); }
 .rail-item.is-turned .rail-garment { transform: rotateY(180deg); }
 

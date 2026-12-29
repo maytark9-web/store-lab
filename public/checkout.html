@@ -85,7 +85,11 @@
             currency = product.currency || currency;
             available.add(product.id);
             totalCents += product.price_cents * line.quantity;
-            li.textContent = product.name + ' × ' + line.quantity + ' — ' + money(product.price_cents * line.quantity, product.currency);
+            li.append(product.name + ' × ' + line.quantity + ' — ');
+            const amount = document.createElement('bdi');
+            amount.dir = 'ltr';
+            amount.textContent = money(product.price_cents * line.quantity, product.currency);
+            li.append(amount);
           } else {
             li.textContent = 'منتج مش موجود (هيتشال من الطلب)';
           }

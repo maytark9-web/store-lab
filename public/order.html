@@ -39,7 +39,11 @@
 
         const num = document.createElement('p');
         num.className = 'muted';
-        num.textContent = 'رقم الطلب: ' + order.id;
+        num.append('رقم الطلب: ');
+        const idEl = document.createElement('bdi');
+        idEl.dir = 'ltr';
+        idEl.textContent = order.id;
+        num.append(idEl);
 
         const meta = document.createElement('p');
         meta.className = 'small muted';
