@@ -16,6 +16,8 @@ public/                 الصفحات (HTML/CSS/JS عادي، مفيش framewor
   order.html            تأكيد الطلب (?id=...)
   styles.css            كل الألوان والمقاسات في أول الملف
   app.js                السلة (localStorage) + دوال مشتركة
+  rail-hero.js          هيرو "علاقة الهدوم": القطع، الرسمات، الحركة
+  rail-hero.css         تنسيق العلاقة والنافذة
 
 functions/api/          الـ API (Cloudflare Pages Functions)
   products/index.js     GET /api/products
@@ -28,6 +30,18 @@ seed.sql                المنتجات التجريبية
 wrangler.toml           إعداد Cloudflare (المشروع + قاعدة البيانات)
 deploy.sh               نشر كامل بأمر واحد
 ```
+
+## الهيرو: علاقة الهدوم
+
+أول الصفحة فيها علاقة خشب معلّق عليها ٦ قطع. تسحب أي قطعة على العلاقة فتزحزح اللي جنبها، وتقف عليها فتلتف ناحيتك، وتضغط عليها فتشوفها من ورا في نافذة فيها السعر والتفاصيل.
+
+- **القطع**: مصفوفة `GARMENTS` في أول `public/rail-hero.js`. كل قطعة: `id` و `name` و `kind` (tee / knit / hoodie / shirt / jacket) و `color` و `tag` (السعر) و `description` و `details` و `image` و `backImage` و `sideImage`.
+- **الصور**: سايبها `null` يعني القطعة بتترسم SVG بلون `color`. حطّ رابط صورة (PNG بخلفية شفافة) في `image` و `backImage` و `sideImage` فتستخدم الصور بدل الرسمة.
+- **الحركة**: في `public/rail-hero.js`، ثوابت `55` (شد السلك) و `9` (التهدية) و `-26` (تمايل العلاقة). غيّرهم لو عايز حركة أسرع أو أهدى.
+- **المقاسات**: `--rail-item-w` و `--rail-garment-w` و `--rail-stage-h` في أول `public/rail-hero.css`.
+- **الكيبورد**: Tab يوصل للعلاقة، الأسهم بتتنقل بين القطع، Enter بيفتح القطعة، Esc بيقفل.
+- **الموبايل**: أول دوسة بتلف القطعة، تاني دوسة بتفتح النافذة.
+- الفكرة من مكوّن Product Rail Gallery لـ DHxWhy على 21st.dev (رخصة MIT)، والصفحة مبنية من الأول بـ HTML و CSS و JavaScript عادية.
 
 ## قاعدة البيانات: D1 (SQLite)
 
@@ -75,6 +89,8 @@ npm run deploy       # أو ./deploy.sh
 ```
 
 `deploy.sh` بيعمل: قاعدة البيانات لو مش موجودة → يطبّق `schema.sql` → يزرع `seed.sql` → ينشر على Pages. آمن تشغّله كل مرة.
+
+المشروع مش مربوط بـ GitHub للتحديث التلقائي: كل نشرة بأمر `npm run deploy`. ربطه من لوحة Cloudflare (Workers & Pages → store-lab → Settings → Git) يخلي كل push ينشر لوحده.
 
 محتاج `CLOUDFLARE_API_TOKEN` في البيئة (توكن عنده صلاحية Pages + D1).
 

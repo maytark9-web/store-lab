@@ -129,6 +129,7 @@
 
 .rail-swing {
   transform-origin: 50% 6px;
+  perspective: 700px;
   transition: transform .35s cubic-bezier(.2, .8, .3, 1);
   will-change: transform;
 }
@@ -166,13 +167,13 @@
   height: calc(var(--rail-garment-w) * 1.18);
   margin: -8px auto 0;
   transform-style: preserve-3d;
-  transition: transform .45s cubic-bezier(.2, .8, .3, 1);
+  transition: transform .45s cubic-bezier(.2, .8, .3, 1), filter .45s ease;
   perspective: 700px;
 }
 
-.rail-item .rail-garment { transform: rotateY(-24deg); }
-.rail-item.is-hover .rail-garment { transform: rotateY(0deg) scale(1.04); }
-.rail-item.is-turned .rail-garment { transform: rotateY(180deg); }
+.rail-item .rail-garment { transform: rotateY(-30deg); filter: brightness(.9) saturate(.95); }
+.rail-item.is-hover .rail-garment { transform: rotateY(0deg) scale(1.05); filter: none; }
+.rail-item.is-turned .rail-garment { transform: rotateY(180deg); filter: none; }
 
 .rail-face {
   position: absolute;
