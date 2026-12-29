@@ -360,7 +360,7 @@
       const give = Math.min(Math.max(dy * 0.3, 0), GIVE);
       const lean = Math.max(-4, Math.min(4, dx * 0.06));
       el.paper.style.transform = 'translateY(' + give.toFixed(1) + 'px) rotate(' + lean.toFixed(2) + 'deg)';
-      if (dy > TEAR_AT) tear(dx);
+      if (dy > TEAR_AT) tear(event.clientX, event.clientY);
       return;
     }
 
@@ -387,7 +387,7 @@
     drag = null;
   }
 
-  function tear(dx) {
+  function tear(clientX, clientY) {
     if (state === 'torn') return;
     const rect = el.paper.getBoundingClientRect();
     const paper = el.paper;
@@ -405,15 +405,11 @@
       try { navigator.vibrate(14); } catch (e) { /* مش كل المتصفحات بتسمح */ }
     }
 
-    drag = {
-      startX: 0,
-      startY: 0,
-      baseLeft: rect.left,
-      baseTop: rect.top,
-      offsetX: 0,
-      offsetY: 0,
-      torn: true
-    };
+    // نكمل نفس السحبة من غير ما نبدأ من الصفر، عشان الورقة ما تنطش
+    drag = Number.isFinite(clientX)
+      ? { startX: clientX, startY: clientY, baseLeft: rect.left, baseTop: rect.top, offsetX: 0, offsetY: 0, torn: true }
+      : null;
+
     setState('torn');
   }
 
@@ -433,7 +429,7 @@
 
   el.action.addEventListener('click', () => {
     if (state === 'ready') print();
-    else if (state === 'printed') tear(0);
+    else if (state === 'printed') tear(NaN, NaN);
     else if (state === 'torn') reset();
   });
 
