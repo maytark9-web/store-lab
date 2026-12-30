@@ -2,6 +2,7 @@
 export async function readOrder(env, orderId) {
   const order = await env.DB.prepare(
     `SELECT id, customer_name, customer_phone, customer_address, note,
+            subtotal_cents, tax_cents, tip_cents, tip_percent,
             total_cents, currency, status, created_at
        FROM orders WHERE id = ?`
   )

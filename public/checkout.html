@@ -34,6 +34,12 @@
       <label for="note">ملاحظة (اختياري)</label>
       <textarea id="note" name="note" rows="2"></textarea>
 
+      <fieldset class="tip-fieldset">
+        <legend>إكرامية للخدمة</legend>
+        <div class="tip-options" id="tip-options"></div>
+        <p class="muted small">الإكرامية بتتحدد هنا وبتتحفظ مع الطلب، مش بتتغير بعد كده.</p>
+      </fieldset>
+
       <div class="row" style="margin-top:16px">
         <button class="btn" type="submit" id="submit">أرسل الطلب</button>
         <a class="btn ghost" href="/cart.html">رجوع للسلة</a>
@@ -48,8 +54,68 @@
   <script>
     paintCartCount();
 
-    let totalCents = 0;
-    let currency = 'EGP';
+    let config = { tax_rate: 0.14, tip_options: [0, 10, 15, 20] };
+    let lines = [];
+    let tipPercent = 0;
+    const available = new Set();
+
+    function money(cents, currency) {
+      return ((Number(cents) || 0) / 100).toFixed(2) + ' ' + (currency || 'EGP');
+    }
+
+    function totals() {
+      const subtotal = lines.reduce((sum, line) => sum + line.line_total_cents, 0);
+      const tax = Math.round(subtotal * config.tax_rate);
+      const tip = Math.round((subtotal * tipPercent) / 100);
+      return { subtotal, tax, tip, total: subtotal + tax + tip };
+    }
+
+    function row(label, cents, strong) {
+      const div = document.createElement('div');
+      div.className = 'receipt-row' + (strong ? ' receipt-row--strong' : '');
+      const name = document.createElement('span');
+      name.textContent = label;
+      const amount = document.createElement('bdi');
+      amount.dir = 'ltr';
+      amount.textContent = money(cents, 'EGP');
+      div.append(name, amount);
+      return div;
+    }
+
+    function paintBreakdown() {
+      const box = document.getElementById('breakdown');
+      if (!box) return;
+      const sum = totals();
+      box.innerHTML = '';
+      box.append(
+        row('المجموع الفرعي', sum.subtotal),
+        row('ضريبة (' + Math.round(config.tax_rate * 100) + '%)', sum.tax)
+      );
+      if (sum.tip > 0) box.append(row('إكرامية (' + tipPercent + '%)', sum.tip));
+      box.append(row('الإجمالي', sum.total, true));
+    }
+
+    function buildTipOptions() {
+      const box = document.getElementById('tip-options');
+      box.innerHTML = '';
+      for (const percent of config.tip_options) {
+        const label = document.createElement('label');
+        label.className = 'tip-option';
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'tip';
+        input.value = String(percent);
+        input.checked = percent === 0;
+        input.addEventListener('change', () => {
+          tipPercent = Number(percent);
+          paintBreakdown();
+        });
+        const text = document.createElement('span');
+        text.textContent = percent === 0 ? 'بدون' : percent + '%';
+        label.append(input, text);
+        box.append(label);
+      }
+    }
 
     (async () => {
       const box = document.getElementById('summary');
@@ -70,36 +136,47 @@
       }
 
       try {
-        const { products } = await api('/api/products');
-        const byId = new Map(products.map((p) => [p.id, p]));
+        const productsRes = await api('/api/products');
+        const configRes = await api('/api/config');
+        config = configRes;
+        const byId = new Map(productsRes.products.map((p) => [p.id, p]));
 
         const list = document.createElement('ul');
-        list.style.margin = '8px 0 0';
-        list.style.paddingInlineStart = '20px';
+        list.className = 'order-lines';
 
         for (const line of cart) {
           const product = byId.get(line.product_id);
           const li = document.createElement('li');
-          if (product) {
-            currency = product.currency || currency;
-            totalCents += product.price_cents * line.quantity;
-            li.textContent = product.name + ' × ' + line.quantity + ' — ' + money(product.price_cents * line.quantity, product.currency);
-          } else {
+          if (!product) {
             li.textContent = 'منتج مش موجود (هيتشال من الطلب)';
+            li.className = 'muted';
+            list.append(li);
+            continue;
           }
+          available.add(product.id);
+          lines.push({
+            name: product.name,
+            quantity: line.quantity,
+            line_total_cents: product.price_cents * line.quantity
+          });
+
+          li.append(product.name + ' × ' + line.quantity + ' — ');
+          const amount = document.createElement('bdi');
+          amount.dir = 'ltr';
+          amount.textContent = money(product.price_cents * line.quantity, product.currency);
+          li.append(amount);
           list.append(li);
         }
 
-        const total = document.createElement('div');
-        total.className = 'total';
-        const label = document.createElement('span');
-        label.textContent = 'الإجمالي';
-        const value = document.createElement('span');
-        value.textContent = money(totalCents, currency);
-        total.append(label, value);
+        const breakdown = document.createElement('div');
+        breakdown.id = 'breakdown';
+        breakdown.className = 'breakdown';
 
         box.innerHTML = '';
-        box.append(list, total);
+        box.append(list, breakdown);
+
+        buildTipOptions();
+        paintBreakdown();
       } catch (e) {
         showError(box, e.message);
       }
@@ -119,7 +196,7 @@
       };
 
       if (!customer.name || !customer.phone || !customer.address) {
-        showError(errorBox, 'الاسم والتليفون والعنوان مطلوبين.');
+        showError(errorBox, 'الاسم و التليفون والعنوان مطلوبين.');
         return;
       }
 
@@ -127,11 +204,15 @@
       submit.textContent = 'بيبعت…';
 
       try {
-        const items = getCart().map((i) => ({ product_id: i.product_id, quantity: i.quantity }));
+        const items = getCart()
+          .filter((i) => available.has(i.product_id))
+          .map((i) => ({ product_id: i.product_id, quantity: i.quantity }));
+
         const { order } = await api('/api/orders', {
           method: 'POST',
-          body: JSON.stringify({ customer, items })
+          body: JSON.stringify({ customer, items, tip_percent: tipPercent })
         });
+
         clearCart();
         location.href = '/order.html?id=' + encodeURIComponent(order.id);
       } catch (e) {

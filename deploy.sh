@@ -40,12 +40,19 @@ fi
 echo "== بنطبّق الجداول =="
 npx wrangler d1 execute "$DB" --remote --file=./schema.sql -y >/dev/null
 
+echo "== بنرقّي الجداول لو ناقص أعمدة =="
+node scripts/migrate.mjs
+
 echo "== بنزرع المنتجات التجريبية (لو مش موجودة) =="
 npx wrangler d1 execute "$DB" --remote --file=./seed.sql -y >/dev/null
 
 if ! npx wrangler pages project list 2>/dev/null | grep -q "$PROJECT"; then
   echo "== بنعمل مشروع Pages: $PROJECT =="
-  npx wrangler pages project create "$PROJECT" --production-branch=main
+  npx wrangler pages project create "$PROJECT" --production-branch=main || true
+  if ! npx wrangler pages project list 2>/dev/null | grep -q "$PROJECT"; then
+    echo "معرفتش أعمل مشروع Pages. اعمله من اللوحة مرة واحدة، وبعدها شغّل السكريبت تاني." >&2
+    exit 1
+  fi
 fi
 
 echo "== بننشر =="

@@ -19,6 +19,10 @@ CREATE TABLE IF NOT EXISTS orders (
   customer_phone   TEXT NOT NULL,
   customer_address TEXT NOT NULL,
   note             TEXT,
+  subtotal_cents   INTEGER,                   -- مجموع البنود قبل الضريبة والإكرامية
+  tax_cents        INTEGER,                   -- الضريبة
+  tip_cents        INTEGER,                   -- الإكرامية
+  tip_percent      INTEGER NOT NULL DEFAULT 0,-- النسبة اللي اتاختارت وقت الطلب
   total_cents      INTEGER NOT NULL,
   currency         TEXT NOT NULL DEFAULT 'EGP',
   status           TEXT NOT NULL DEFAULT 'new',-- new / confirmed / shipped / done / cancelled
